@@ -73,6 +73,57 @@ outputs:
       imports:
         - digitalearth
 
+  - name: {{ name }}-interactive
+    build:
+      noarch: python
+    requirements:
+      run:
+        - {{ pin_subpackage(name, exact=True) }}
+        # mirrors the PyPI ``digitalearth[interactive]`` extra: the HoloViz 2-D tier
+        # (GeoViews -> HoloViews -> Bokeh, plus Datashader and Panel).
+        - geoviews >=1.15
+        - holoviews >=1.22
+        - hvplot >=0.12
+        - datashader >=0.19
+        - panel >=1.9
+        # cartopy is not imported directly; it is capped to constrain the version geoviews pulls in
+        # transitively (geoviews 1.15 indexes proj4_params['lon_0'], dropped as a default in cartopy 0.26).
+        - cartopy <0.26
+    test:
+      imports:
+        - digitalearth
+
+  - name: {{ name }}-web
+    build:
+      noarch: python
+    requirements:
+      run:
+        - {{ pin_subpackage(name, exact=True) }}
+        # mirrors the PyPI ``digitalearth[web]`` extra: the MapLibre GL + deck.gl tier via anywidget.
+        # The PyPI dep is ``maplibre[ipywidget]``; on conda-forge the ipywidget stack is listed explicitly.
+        - maplibre >=0.3
+        - ipywidgets >=8
+        - jupyterlab_widgets >=3
+        - anywidget >=0.9
+    test:
+      imports:
+        - digitalearth
+
+  - name: {{ name }}-all
+    build:
+      noarch: python
+    requirements:
+      run:
+        # mirrors the PyPI ``digitalearth[all]`` extra (= 3d + interactive + web). photoreal is excluded
+        # upstream too, since mitsuba/oidn are not on conda-forge.
+        - {{ pin_subpackage(name, exact=True) }}
+        - {{ pin_subpackage(name ~ '-3d', exact=True) }}
+        - {{ pin_subpackage(name ~ '-interactive', exact=True) }}
+        - {{ pin_subpackage(name ~ '-web', exact=True) }}
+    test:
+      imports:
+        - digitalearth
+
 about:
   home: https://github.com/serapeum-org/Digital-Earth
   license: GPL-3.0-only
