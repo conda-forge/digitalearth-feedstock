@@ -1,6 +1,5 @@
 {% set name = "digitalearth" %}
-{% set version = "0.15.2" %}
-{% set python_min = "3.11" %}
+{% set version = "0.19.0" %}
 
 package:
   name: {{ name|lower }}
@@ -8,7 +7,7 @@ package:
 
 source:
   url: https://github.com/serapeum-org/Digital-Earth/archive/{{ version }}.tar.gz
-  sha256: a56ecca8e138f6c17a439ac979bb2b855c9c012e9da80d14883e2df8ea398830
+  sha256: e5275377fe198e07b7efe3f8acb7b3181606bc68e573b3a9e67e632b8ba39cf5
 
 build:
   number: 0
@@ -28,10 +27,10 @@ requirements:
     - matplotlib-base >=3.11
     - geopandas >=1.1.3
     # cleopatra[tiles] on PyPI -> the cleopatra-tiles output on conda-forge (pulls cleopatra + tile deps).
-    - cleopatra-tiles >=0.45.0
+    - cleopatra-tiles >=0.46.1
     - xyzservices >=2023.10.0
     # pyramids-core on PyPI is published as `pyramids` on conda-forge (same version line).
-    - pyramids >=0.77.0
+    - pyramids >=0.83.0
     - loguru >=0.7.3
     - pyyaml >=6.0
 
@@ -69,6 +68,57 @@ outputs:
         # NOTE: the PyPI extra also lists ``pointclouds >=0.1.0`` (optional LAS/LAZ reading for
         # ``point_cloud(<path>)``, lazily imported). It is not yet on conda-forge, so it is omitted here;
         # the rest of the 3-D tier works without it. Add it once a pointclouds feedstock exists.
+    test:
+      imports:
+        - digitalearth
+
+  - name: {{ name }}-interactive
+    build:
+      noarch: python
+    requirements:
+      run:
+        - {{ pin_subpackage(name, exact=True) }}
+        # mirrors the PyPI ``digitalearth[interactive]`` extra: the HoloViz 2-D tier
+        # (GeoViews -> HoloViews -> Bokeh, plus Datashader and Panel).
+        - geoviews >=1.15
+        - holoviews >=1.22
+        - hvplot >=0.12
+        - datashader >=0.19
+        - panel >=1.9
+        # cartopy is not imported directly; it is capped to constrain the version geoviews pulls in
+        # transitively (geoviews 1.15 indexes proj4_params['lon_0'], dropped as a default in cartopy 0.26).
+        - cartopy <0.26
+    test:
+      imports:
+        - digitalearth
+
+  - name: {{ name }}-web
+    build:
+      noarch: python
+    requirements:
+      run:
+        - {{ pin_subpackage(name, exact=True) }}
+        # mirrors the PyPI ``digitalearth[web]`` extra: the MapLibre GL + deck.gl tier via anywidget.
+        # The PyPI dep is ``maplibre[ipywidget]``; on conda-forge the ipywidget stack is listed explicitly.
+        - maplibre >=0.3
+        - ipywidgets >=8
+        - jupyterlab_widgets >=3
+        - anywidget >=0.9
+    test:
+      imports:
+        - digitalearth
+
+  - name: {{ name }}-all
+    build:
+      noarch: python
+    requirements:
+      run:
+        # mirrors the PyPI ``digitalearth[all]`` extra (= 3d + interactive + web). photoreal is excluded
+        # upstream too, since mitsuba/oidn are not on conda-forge.
+        - {{ pin_subpackage(name, exact=True) }}
+        - {{ pin_subpackage(name ~ '-3d', exact=True) }}
+        - {{ pin_subpackage(name ~ '-interactive', exact=True) }}
+        - {{ pin_subpackage(name ~ '-web', exact=True) }}
     test:
       imports:
         - digitalearth
