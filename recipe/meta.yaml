@@ -28,10 +28,10 @@ requirements:
     - matplotlib-base >=3.11
     - geopandas >=1.1.3
     # cleopatra[tiles] on PyPI -> the cleopatra-tiles output on conda-forge (pulls cleopatra + tile deps).
-    - cleopatra-tiles >=0.45.0
+    - cleopatra-tiles >=0.46.1
     - xyzservices >=2023.10.0
     # pyramids-core on PyPI is published as `pyramids` on conda-forge (same version line).
-    - pyramids >=0.77.0
+    - pyramids >=0.83.0
     - loguru >=0.7.3
     - pyyaml >=6.0
 
